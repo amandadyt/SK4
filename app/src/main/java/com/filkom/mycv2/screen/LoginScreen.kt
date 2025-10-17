@@ -10,11 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.compose.material3.MaterialTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.filkom.mycv2.viewmodel.AuthViewModel
 
 @Composable
-fun LoginScreen(navController: NavController) {
-    var nim by remember { mutableStateOf("") }
-    var nama by remember { mutableStateOf("") }
+fun LoginScreen(navController: NavController, authViewModel: `AuthViewModel` = viewModel()) {
+    val nim by authViewModel.loginNim.collectAsState()
+    val nama by authViewModel.loginNama.collectAsState()
 
     Column(
         modifier = Modifier
@@ -30,30 +32,33 @@ fun LoginScreen(navController: NavController) {
         )
         OutlinedTextField(
             value = nim,
-            onValueChange = { nim = it },
+            onValueChange = { authViewModel.onLoginNimChange(it) },
             label = { Text("NIM") },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = nama,
-            onValueChange = { nama = it },
+            onValueChange = { authViewModel.onLoginNamaChange(it) },
             label = { Text("Nama") },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(
-            onClick = { navController.navigate("detail") },
+            onClick = {
+                authViewModel.login()
+                navController.navigate("detail")
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Login")
+            Text("LOGIN")
         }
         Spacer(modifier = Modifier.height(8.dp))
         Button(
             onClick = { navController.navigate("daftar") },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Daftar")
+            Text("DAFTAR")
         }
     }
 }
